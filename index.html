@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kest AI - Powered by Piolo 1.1</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Nasalization Font -->
+    <link href="https://fonts.cdnfonts.com/css/nasalization-rg" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #111827;
+        }
+
+        .font-nasalization {
+            font-family: 'Nasalization Rg', sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e5e7eb;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d1d5db;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Markdown Styles */
+        .markdown-body p { margin-bottom: 0.75rem; }
+        .markdown-body p:last-child { margin-bottom: 0; }
+        .markdown-body pre { background: #f3f4f6; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; margin-bottom: 0.75rem; }
+        .markdown-body code { background: #f3f4f6; padding: 0.2rem 0.4rem; border-radius: 0.25rem; font-family: monospace; font-size: 0.875em; }
+        .markdown-body ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+        .markdown-body ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+        .markdown-body a { color: #3b82f6; text-decoration: none; }
+        .markdown-body a:hover { text-decoration: underline; }
+
+        /* Input auto-resize */
+        textarea {
+            resize: none;
+            overflow: hidden;
+            min-height: 28px;
+            max-height: 200px;
+        }
+
+        /* Glass Avatar SVG Generator class */
+        .glass-blob {
+            filter: drop-shadow(0 4px 6px rgba(34, 197, 94, 0.2));
+        }
+    </style>
+</head>
+<body class="h-screen w-full flex flex-col overflow-hidden relative">
+
+    <!-- Header -->
+    <header class="absolute top-0 w-full p-4 flex justify-between items-center z-20">
+        <button class="p-2 text-gray-400 hover:text-gray-600 rounded-md transition-colors" title="Sidebar">
+            <i data-lucide="layout-sidebar" class="w-5 h-5"></i>
+        </button>
+        <button id="upgradeHeaderBtn" onclick="openModal()" class="flex items-center gap-2 bg-[#f0f7ff] text-[#3b82f6] hover:bg-[#e0f0ff] px-4 py-1.5 rounded-full text-sm font-medium transition-colors">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            Upgrade your plan
+        </button>
+        <button onclick="openSettingsModal()" class="p-2 text-gray-400 hover:text-gray-600 rounded-md transition-colors" title="Settings">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+        </button>
+    </header>
+
+    <!-- Pricing Modal Background (Hidden) -->
+    <div id="pricingModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-4xl w-full mx-4 relative transform scale-95 transition-transform duration-300" id="pricingModalContent">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-gray-400 hover:text-gray-700">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h2 class="text-3xl font-bold text-center mb-8">Choose your plan</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Free Tier -->
+                <div class="border border-gray-200 rounded-2xl p-6 flex flex-col hover:border-[#3b82f6] transition-colors cursor-pointer">
+                    <h3 class="text-xl font-semibold mb-2">Basic</h3>
+                    <div class="text-3xl font-bold mb-6">$0<span class="text-sm font-normal text-gray-500">/mo</span></div>
+                    <ul class="space-y-3 mb-8 flex-1">
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-green-500"></i> Infinite chats</li>
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-green-500"></i> Edge mode: 5 tries</li>
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-green-500"></i> Standard speed</li>
+                    </ul>
+                    <button class="w-full py-2.5 rounded-xl border border-gray-200 font-medium hover:bg-gray-50 transition-colors">Current Plan</button>
+                </div>
+
+                <!-- Pro Tier -->
+                <div class="border-2 border-[#3b82f6] rounded-2xl p-6 flex flex-col relative bg-blue-50/30">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#3b82f6] text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Most Popular</div>
+                    <h3 class="text-xl font-semibold mb-2">Pro</h3>
+                    <div class="text-3xl font-bold mb-6">$10<span class="text-sm font-normal text-gray-500">/mo</span></div>
+                    <ul class="space-y-3 mb-8 flex-1">
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-[#3b82f6]"></i> Infinite chats</li>
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-[#3b82f6]"></i> Edge mode: 100 tries</li>
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-[#3b82f6]"></i> Fast speed</li>
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-[#3b82f6]"></i> Priority support</li>
+                    </ul>
+                    <button onclick="openCheckout('Pro', 10)" class="w-full py-2.5 rounded-xl bg-[#3b82f6] text-white font-medium hover:bg-blue-600 transition-colors shadow-md shadow-blue-500/20">Upgrade to Pro</button>
+                </div>
+
+                <!-- Ultra Tier -->
+                <div class="border border-gray-200 rounded-2xl p-6 flex flex-col hover:border-purple-500 transition-colors cursor-pointer bg-gradient-to-b from-white to-purple-50/30">
+                    <h3 class="text-xl font-semibold mb-2 flex items-center gap-2">Ultra <i data-lucide="zap" class="w-4 h-4 text-purple-500"></i></h3>
+                    <div class="text-3xl font-bold mb-6">$50<span class="text-sm font-normal text-gray-500">/mo</span></div>
+                    <ul class="space-y-3 mb-8 flex-1">
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-purple-500"></i> Infinite chats</li>
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-purple-500"></i> Infinite Edge mode</li>
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-purple-500"></i> Maximum speed</li>
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-purple-500"></i> Advanced plugins</li>
+                        <li class="flex items-center gap-2 text-gray-600"><i data-lucide="check" class="w-4 h-4 text-purple-500"></i> API Access</li>
+                    </ul>
+                    <button onclick="openCheckout('Ultra', 50)" class="w-full py-2.5 rounded-xl border border-gray-200 font-medium hover:bg-gray-50 transition-colors hover:text-purple-600 hover:border-purple-300">Get Ultra</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal Background (Hidden) -->
+    <div id="checkoutModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full mx-4 relative transform scale-95 transition-transform duration-300" id="checkoutModalContent">
+            <button onclick="closeCheckout()" class="absolute top-6 right-6 text-gray-400 hover:text-gray-700">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h2 class="text-2xl font-bold mb-2">Checkout</h2>
+            <p class="text-gray-500 mb-6">Upgrading to Kest <span id="checkoutPlanNameDisplay" class="font-bold text-black">Plan</span></p>
+            
+            <form onsubmit="processPayment(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Cardholder Name</label>
+                    <input type="text" required placeholder="John Doe" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Card Number (Mock Data Accepted)</label>
+                    <div class="relative">
+                        <input type="text" required placeholder="0000 0000 0000 0000" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow">
+                        <i data-lucide="credit-card" class="w-5 h-5 absolute right-3 top-2.5 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Expiry</label>
+                        <input type="text" required placeholder="MM/YY" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">CVC</label>
+                        <input type="text" required placeholder="123" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow">
+                    </div>
+                </div>
+                <div class="pt-4">
+                    <button id="payBtn" type="submit" class="w-full py-3 rounded-xl bg-black text-white font-medium hover:bg-gray-800 transition-colors flex justify-center items-center gap-2 shadow-lg">
+                        Pay $<span id="checkoutPriceDisplay">0</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal Background (Hidden) -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full mx-4 relative transform scale-95 transition-transform duration-300" id="settingsModalContent">
+            <button onclick="closeSettingsModal()" class="absolute top-6 right-6 text-gray-400 hover:text-gray-700">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h2 class="text-2xl font-bold mb-2">Settings</h2>
+            <p class="text-gray-500 text-sm mb-6">Configure your custom API Key. If empty, the system will use the default environment key automatically.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gemini API Key</label>
+                    <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow">
+                </div>
+                <div class="pt-2">
+                    <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-black text-white font-medium hover:bg-gray-800 transition-colors">
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN LANDING VIEW -->
+    <main id="landingView" class="flex-1 flex flex-col items-center justify-center px-4 w-full h-full transition-opacity duration-300">
+        <!-- Logo -->
+        <h1 class="text-6xl md:text-7xl font-nasalization tracking-[0.1em] text-black mb-10">KEST</h1>
+        
+        <div class="w-full max-w-3xl flex flex-col items-center">
+            <!-- Search / Input Box -->
+            <div class="w-full bg-white border border-gray-200 shadow-[0_2px_10px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_15px_rgba(0,0,0,0.08)] transition-shadow duration-300 rounded-[28px] p-4 flex flex-col focus-within:border-gray-300 focus-within:ring-4 focus-within:ring-gray-50 relative">
+                
+                <!-- Image Preview Area -->
+                <div id="landingImagePreviewContainer" class="hidden w-full pb-3 pl-1">
+                    <div class="relative inline-block">
+                        <img id="landingImagePreview" src="" class="h-16 w-16 object-cover rounded-xl border border-gray-200" alt="Preview">
+                        <button onclick="clearImage()" class="absolute -top-2 -right-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full p-1 border border-gray-200">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="landingInput" rows="1" class="w-full bg-transparent outline-none text-[15px] placeholder-gray-400 pl-1 pr-1 resize-none" placeholder="Throw me a hard one. I'm ready." oninput="autoResize(this); updateSubmitButton()"></textarea>
+                
+                <div class="flex justify-between items-center mt-3 pt-1">
+                    <div class="flex items-center gap-2">
+                        <button onclick="document.getElementById('fileInput').click()" class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors" title="Add File">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                        <button id="landingEdgeBtn" onclick="toggleEdgeMode()" class="flex items-center gap-1.5 border border-gray-200 rounded-full px-3 py-1 text-sm text-gray-600 hover:bg-gray-50 transition-colors font-medium">
+                            <i data-lucide="cpu" class="w-4 h-4"></i>
+                            Edge
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1 text-sm text-gray-500 font-medium cursor-pointer hover:text-gray-800 transition-colors">
+                            Piolo 1.1 <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </div>
+                        <button id="landingSubmitBtn" onclick="handleInitialSubmit()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 transition-colors cursor-not-allowed">
+                            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chips -->
+            <div class="flex flex-wrap justify-center gap-3 mt-8 max-w-2xl">
+                <button class="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-full text-sm text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors bg-white shadow-sm">
+                    <i data-lucide="globe" class="w-4 h-4 text-gray-400"></i> Websites
+                </button>
+                <button class="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-full text-sm text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors bg-white shadow-sm">
+                    <i data-lucide="file-text" class="w-4 h-4 text-gray-400"></i> Docs
+                </button>
+                <button class="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-full text-sm text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors bg-white shadow-sm">
+                    <i data-lucide="presentation" class="w-4 h-4 text-gray-400"></i> Slides
+                </button>
+                <button class="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-full text-sm text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors bg-white shadow-sm">
+                    <i data-lucide="table" class="w-4 h-4 text-gray-400"></i> Sheets
+                </button>
+                <button class="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-full text-sm text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors bg-white shadow-sm">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400"></i> Deep Research
+                </button>
+                <button class="flex items-center gap-2 px-4 py-2 border border-[#dbeafe] rounded-full text-sm text-[#3b82f6] hover:bg-blue-50 transition-colors bg-[#f0f7ff] shadow-sm">
+                    <i data-lucide="network" class="w-4 h-4"></i> Edge Swarm <span class="bg-[#dbeafe] text-[#1d4ed8] text-[10px] px-1.5 py-0.5 rounded font-bold ml-1">Beta</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- CHAT VIEW (Initially Hidden) -->
+    <main id="chatView" class="hidden flex-1 flex flex-col w-full h-full relative">
+        <!-- Messages Area -->
+        <div id="messagesContainer" class="flex-1 overflow-y-auto w-full pt-20 pb-36 px-4 md:px-0">
+            <div class="max-w-3xl mx-auto w-full flex flex-col gap-8" id="chatHistory">
+                <!-- Messages injected here -->
+            </div>
+        </div>
+
+        <!-- Sticky Bottom Input for Chat -->
+        <div class="absolute bottom-0 w-full bg-gradient-to-t from-white via-white to-transparent pb-6 pt-10 px-4">
+            <div class="max-w-3xl mx-auto w-full bg-white border border-gray-200 shadow-[0_2px_15px_rgba(0,0,0,0.06)] rounded-[28px] p-3 flex flex-col focus-within:border-gray-300 focus-within:ring-4 focus-within:ring-gray-50">
+                
+                <!-- Image Preview Area in Chat -->
+                <div id="chatImagePreviewContainer" class="hidden w-full pb-2 pl-2">
+                    <div class="relative inline-block">
+                        <img id="chatImagePreview" src="" class="h-12 w-12 object-cover rounded-lg border border-gray-200" alt="Preview">
+                        <button onclick="clearImage()" class="absolute -top-2 -right-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full p-1 border border-gray-200">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-end gap-2">
+                    <button onclick="document.getElementById('fileInput').click()" class="w-9 h-9 shrink-0 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 transition-colors mb-0.5" title="Add File">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                    </button>
+                    <textarea id="chatInput" rows="1" class="flex-1 bg-transparent outline-none text-[15px] placeholder-gray-400 py-2 resize-none" placeholder="Message Piolo 1.1..." oninput="autoResize(this); updateChatSubmitButton()" onkeydown="handleEnter(event)"></textarea>
+                    <button id="chatSubmitBtn" onclick="handleChatSubmit()" class="w-9 h-9 shrink-0 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 transition-colors mb-0.5 cursor-not-allowed">
+                        <i data-lucide="arrow-up" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="flex justify-between items-center px-2 pt-1 pb-1">
+                    <div id="chatEdgeStatus" onclick="toggleEdgeMode()" class="text-[11px] text-gray-400 flex items-center gap-1 cursor-pointer hover:text-gray-600 transition-colors">
+                        <i data-lucide="cpu" class="w-3 h-3"></i> Edge mode disabled
+                    </div>
+                    <div class="text-[11px] text-gray-400">
+                        Piolo 1.1
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-2">
+                <span class="text-[11px] text-gray-400">Kest AI can make mistakes. Consider verifying important information.</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileSelect(event)">
+
+    <!-- Templates for UI -->
+    <template id="botAvatarTemplate">
+        <svg viewBox="0 0 100 100" class="w-8 h-8 glass-blob shrink-0 mt-1">
+            <defs>
+                <radialGradient id="greenBlob" cx="35%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#4ade80" /> <!-- Light green -->
+                    <stop offset="50%" stop-color="#22c55e" /> <!-- Base green -->
+                    <stop offset="100%" stop-color="#16a34a" /> <!-- Dark green edge -->
+                </radialGradient>
+                <linearGradient id="glassReflection" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.6)" />
+                    <stop offset="50%" stop-color="rgba(255,255,255,0)" />
+                    <stop offset="100%" stop-color="rgba(255,255,255,0.1)" />
+                </linearGradient>
+            </defs>
+            <!-- The Blob Shape -->
+            <path d="M 45,10 C 75,5 95,30 90,55 C 85,85 65,95 40,90 C 15,85 5,65 10,40 C 15,15 25,15 45,10 Z" fill="url(#greenBlob)" />
+            <!-- Glass Overlay for 3D effect -->
+            <path d="M 45,10 C 75,5 95,30 90,55 C 85,85 65,95 40,90 C 15,85 5,65 10,40 C 15,15 25,15 45,10 Z" fill="url(#glassReflection)" />
+            <!-- Inner white highlight -->
+            <path d="M 30,20 C 50,15 70,20 75,35 C 70,25 50,22 30,26 Z" fill="white" opacity="0.4" />
+            <!-- Eyes (White, no mouth) -->
+            <circle cx="35" cy="45" r="7" fill="white" />
+            <circle cx="65" cy="45" r="7" fill="white" />
+            <!-- Eye glints -->
+            <circle cx="33" cy="43" r="2" fill="#e2e8f0" />
+            <circle cx="63" cy="43" r="2" fill="#e2e8f0" />
+        </svg>
+    </template>
+
+    <script>
+        // API Settings
+        const apiKey = ""; // Gemini API key provided by environment
+        let userApiKey = localStorage.getItem('kest_api_key') || "";
+        
+        const modelName = "gemini-2.5-flash-preview-09-2025";
+        const baseSystemPrompt = `You are Piolo 1.1, an extremely powerful, insanely good AI assistant. 
+You are fundamentally better, faster, and smarter.
+Respond clearly, concisely, and beautifully. Format code properly.
+Do not use emojis under any circumstances.`;
+
+        // State
+        let conversationHistory = [];
+        let isFirstMessage = true;
+        let selectedImageBase64 = null;
+        let selectedImageMimeType = null;
+        let isWaitingForResponse = false;
+        let isEdgeMode = false;
+        let currentPlan = "Basic";
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Initialize UI values
+        document.getElementById('apiKeyInput').value = userApiKey;
+
+        // UI Helpers
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight < 200 ? textarea.scrollHeight : 200) + 'px';
+            if(textarea.scrollHeight >= 200) {
+                textarea.style.overflowY = 'auto';
+            } else {
+                textarea.style.overflowY = 'hidden';
+            }
+        }
+
+        // Modals
+        function openModal() {
+            const modal = document.getElementById('pricingModal');
+            const content = document.getElementById('pricingModalContent');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('pricingModal');
+            const content = document.getElementById('pricingModalContent');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+        }
+
+        function openSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            const content = document.getElementById('settingsModalContent');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            const content = document.getElementById('settingsModalContent');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+        }
+
+        function saveSettings() {
+            userApiKey = document.getElementById('apiKeyInput').value.trim();
+            localStorage.setItem('kest_api_key', userApiKey);
+            closeSettingsModal();
+        }
+
+        function openCheckout(planName, price) {
+            closeModal();
+            document.getElementById('checkoutPlanNameDisplay').innerText = planName;
+            document.getElementById('checkoutPriceDisplay').innerText = price;
+            
+            const modal = document.getElementById('checkoutModal');
+            const content = document.getElementById('checkoutModalContent');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+        }
+
+        function closeCheckout() {
+            const modal = document.getElementById('checkoutModal');
+            const content = document.getElementById('checkoutModalContent');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            document.getElementById('payBtn').innerHTML = `Pay $<span id="checkoutPriceDisplay">${document.getElementById('checkoutPriceDisplay').innerText}</span>`;
+            document.getElementById('payBtn').classList.remove('bg-green-500');
+            document.getElementById('payBtn').classList.add('bg-black');
+        }
+
+        function processPayment(e) {
+            e.preventDefault();
+            const btn = document.getElementById('payBtn');
+            const planName = document.getElementById('checkoutPlanNameDisplay').innerText;
+            
+            btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Processing...';
+            lucide.createIcons();
+            
+            // Simulate API call for fake checkout
+            setTimeout(() => {
+                btn.classList.remove('bg-black', 'hover:bg-gray-800');
+                btn.classList.add('bg-green-500', 'hover:bg-green-600');
+                btn.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i> Success! Plan Upgraded';
+                lucide.createIcons();
+                
+                currentPlan = planName;
+                
+                // Update UI Header Button
+                const headerBtn = document.getElementById('upgradeHeaderBtn');
+                headerBtn.innerHTML = `<i data-lucide="zap" class="w-4 h-4 text-purple-500"></i> Kest ${planName}`;
+                headerBtn.classList.remove('bg-[#f0f7ff]', 'text-[#3b82f6]', 'hover:bg-[#e0f0ff]');
+                headerBtn.classList.add('bg-purple-50', 'text-purple-600', 'border', 'border-purple-200');
+                lucide.createIcons();
+
+                setTimeout(() => {
+                    closeCheckout();
+                }, 1500);
+            }, 1500);
+        }
+
+        // Feature Toggles
+        function toggleEdgeMode() {
+            isEdgeMode = !isEdgeMode;
+            
+            const landingBtn = document.getElementById('landingEdgeBtn');
+            const chatStatus = document.getElementById('chatEdgeStatus');
+
+            if (isEdgeMode) {
+                // Landing Button Style
+                landingBtn.classList.remove('border-gray-200', 'text-gray-600', 'hover:bg-gray-50');
+                landingBtn.classList.add('border-blue-300', 'text-blue-600', 'bg-blue-50', 'hover:bg-blue-100');
+                // Chat Status Style
+                chatStatus.innerHTML = `<i data-lucide="cpu" class="w-3 h-3 text-blue-500"></i> <span class="text-blue-500">Edge mode enabled</span>`;
+            } else {
+                // Landing Button Style
+                landingBtn.classList.add('border-gray-200', 'text-gray-600', 'hover:bg-gray-50');
+                landingBtn.classList.remove('border-blue-300', 'text-blue-600', 'bg-blue-50', 'hover:bg-blue-100');
+                // Chat Status Style
+                chatStatus.innerHTML = `<i data-lucide="cpu" class="w-3 h-3"></i> Edge mode disabled`;
+            }
+            lucide.createIcons();
+        }
+
+        function updateSubmitButton() {
+            const input = document.getElementById('landingInput').value.trim();
+            const btn = document.getElementById('landingSubmitBtn');
+            if (input || selectedImageBase64) {
+                btn.classList.remove('bg-gray-100', 'text-gray-400', 'cursor-not-allowed');
+                btn.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
+            } else {
+                btn.classList.add('bg-gray-100', 'text-gray-400', 'cursor-not-allowed');
+                btn.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
+            }
+        }
+
+        function updateChatSubmitButton() {
+            const input = document.getElementById('chatInput').value.trim();
+            const btn = document.getElementById('chatSubmitBtn');
+            if ((input || selectedImageBase64) && !isWaitingForResponse) {
+                btn.classList.remove('bg-gray-100', 'text-gray-400', 'cursor-not-allowed');
+                btn.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
+            } else {
+                btn.classList.add('bg-gray-100', 'text-gray-400', 'cursor-not-allowed');
+                btn.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
+            }
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                selectedImageBase64 = dataUrl.split(',')[1];
+                selectedImageMimeType = file.type;
+
+                // Show preview based on current view
+                if (isFirstMessage) {
+                    document.getElementById('landingImagePreview').src = dataUrl;
+                    document.getElementById('landingImagePreviewContainer').classList.remove('hidden');
+                    updateSubmitButton();
+                } else {
+                    document.getElementById('chatImagePreview').src = dataUrl;
+                    document.getElementById('chatImagePreviewContainer').classList.remove('hidden');
+                    updateChatSubmitButton();
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearImage() {
+            selectedImageBase64 = null;
+            selectedImageMimeType = null;
+            document.getElementById('fileInput').value = "";
+            document.getElementById('landingImagePreviewContainer').classList.add('hidden');
+            document.getElementById('chatImagePreviewContainer').classList.add('hidden');
+            updateSubmitButton();
+            updateChatSubmitButton();
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                if (!document.getElementById('chatSubmitBtn').classList.contains('cursor-not-allowed')) {
+                    handleChatSubmit();
+                }
+            }
+        }
+
+        function switchView() {
+            document.getElementById('landingView').classList.add('hidden');
+            document.getElementById('chatView').classList.remove('hidden');
+            document.getElementById('chatView').classList.add('flex');
+            isFirstMessage = false;
+        }
+
+        function appendUserMessage(text, imageSrc) {
+            const history = document.getElementById('chatHistory');
+            
+            const wrapper = document.createElement('div');
+            wrapper.className = "flex w-full justify-end mb-2";
+
+            const bubble = document.createElement('div');
+            bubble.className = "bg-[#f3f4f6] text-black px-4 py-3 rounded-[20px] rounded-tr-sm max-w-[70%] break-words";
+            
+            if (imageSrc) {
+                const img = document.createElement('img');
+                img.src = imageSrc;
+                img.className = "max-w-full rounded-lg mb-2 max-h-60 object-cover";
+                bubble.appendChild(img);
+            }
+
+            if (text) {
+                const p = document.createElement('p');
+                p.className = "text-[15px] leading-relaxed whitespace-pre-wrap";
+                p.textContent = text;
+                bubble.appendChild(p);
+            }
+
+            wrapper.appendChild(bubble);
+            history.appendChild(wrapper);
+            scrollToBottom();
+        }
+
+        function appendBotMessageContainer() {
+            const history = document.getElementById('chatHistory');
+            
+            const wrapper = document.createElement('div');
+            wrapper.className = "flex w-full gap-4 max-w-full";
+
+            // Avatar
+            const avatarHtml = document.getElementById('botAvatarTemplate').innerHTML;
+            const avatarWrapper = document.createElement('div');
+            avatarWrapper.innerHTML = avatarHtml;
+            wrapper.appendChild(avatarWrapper.firstElementChild);
+
+            // Content
+            const contentDiv = document.createElement('div');
+            contentDiv.className = "flex-1 overflow-hidden pt-1";
+            
+            const messageP = document.createElement('div');
+            messageP.className = "text-[15px] leading-relaxed text-black markdown-body";
+            messageP.innerHTML = `<span class="flex items-center gap-2 text-gray-400"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Thinking...</span>`;
+            contentDiv.appendChild(messageP);
+
+            wrapper.appendChild(contentDiv);
+            history.appendChild(wrapper);
+            scrollToBottom();
+            lucide.createIcons();
+
+            return { wrapper, contentDiv, messageP };
+        }
+
+        function updateBotMessage(container, text) {
+            // Render markdown
+            container.messageP.innerHTML = marked.parse(text);
+            
+            // Add the sub-status message matching the screenshot
+            const subStatus = document.createElement('div');
+            subStatus.className = "text-[12px] text-gray-400 mt-3 pt-2 border-t border-gray-100 flex items-center gap-1.5 flex-wrap";
+            subStatus.innerHTML = `
+                <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                High demand. Switched to Piolo 1.1 Instant for speed. Upgrade to use Piolo 1.1 Thinking. 
+                <a href="#" onclick="openModal(); return false;" class="text-[#3b82f6] hover:underline font-medium">Upgrade</a>
+            `;
+            container.contentDiv.appendChild(subStatus);
+
+            // Add Actions row
+            const actionsRow = document.createElement('div');
+            actionsRow.className = "flex items-center gap-3 mt-4 text-gray-400";
+            
+            const icons = ['copy', 'rotate-cw', 'share', 'thumbs-up', 'thumbs-down'];
+            icons.forEach(iconName => {
+                const btn = document.createElement('button');
+                btn.className = "p-1.5 hover:bg-gray-100 rounded-md transition-colors";
+                btn.innerHTML = `<i data-lucide="${iconName}" class="w-[15px] h-[15px]"></i>`;
+                
+                if (iconName === 'copy') {
+                    btn.onclick = () => {
+                        navigator.clipboard.writeText(text);
+                        btn.innerHTML = `<i data-lucide="check" class="w-[15px] h-[15px] text-green-500"></i>`;
+                        setTimeout(() => {
+                            btn.innerHTML = `<i data-lucide="copy" class="w-[15px] h-[15px]"></i>`;
+                            lucide.createIcons();
+                        }, 2000);
+                    };
+                }
+                
+                actionsRow.appendChild(btn);
+            });
+
+            container.contentDiv.appendChild(actionsRow);
+            scrollToBottom();
+            lucide.createIcons();
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('messagesContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendMessage(text, imageBase64, mimeType) {
+            if (isFirstMessage) {
+                switchView();
+            }
+
+            const imageSrc = imageBase64 ? `data:${mimeType};base64,${imageBase64}` : null;
+            appendUserMessage(text, imageSrc);
+            
+            // Construct API payload parts
+            const parts = [];
+            if (text) {
+                parts.push({ text: text });
+            }
+            if (imageBase64) {
+                parts.push({
+                    inlineData: {
+                        mimeType: mimeType,
+                        data: imageBase64
+                    }
+                });
+            }
+
+            // Update conversation history
+            conversationHistory.push({
+                role: "user",
+                parts: parts
+            });
+
+            // Prepare UI for bot
+            const botContainer = appendBotMessageContainer();
+            isWaitingForResponse = true;
+            updateChatSubmitButton();
+
+            // Prepare Edge Mode instructions
+            let activeSystemPrompt = baseSystemPrompt;
+            if (isEdgeMode) {
+                activeSystemPrompt += "\n\n[SYSTEM INSTRUCTION]: EDGE MODE IS ENABLED. Be extremely brief, highly analytical, and skip all pleasantries or unnecessary words. Maximize speed and precision in your answer.";
+            }
+
+            // Determine which key to use (User set vs Environment)
+            const activeKey = userApiKey || apiKey;
+
+            // Retry logic with exponential backoff
+            let attempts = 0;
+            const maxRetries = 5;
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            let success = false;
+            let responseText = "";
+
+            if (!activeKey) {
+                responseText = "⚠️ Error: No API Key provided. Please add an API Key via the settings (gear icon) in the top right.";
+                updateBotMessage(botContainer, responseText);
+                isWaitingForResponse = false;
+                updateChatSubmitButton();
+                return;
+            }
+
+            while (attempts < maxRetries && !success) {
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${activeKey}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            contents: conversationHistory,
+                            systemInstruction: {
+                                parts: [{ text: activeSystemPrompt }]
+                            }
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (result.candidates && result.candidates[0].content && result.candidates[0].content.parts) {
+                        responseText = result.candidates[0].content.parts.map(p => p.text).join("");
+                        
+                        // Add to history
+                        conversationHistory.push({
+                            role: "model",
+                            parts: [{ text: responseText }]
+                        });
+
+                        success = true;
+                    } else {
+                        throw new Error("Invalid response format");
+                    }
+
+                } catch (error) {
+                    attempts++;
+                    if (attempts >= maxRetries) {
+                        responseText = "Sorry, I am currently experiencing high traffic and could not process your request. Please check your API key or try again later.";
+                    } else {
+                        await new Promise(resolve => setTimeout(resolve, delays[attempts - 1]));
+                    }
+                }
+            }
+
+            // Update UI
+            updateBotMessage(botContainer, responseText);
+            isWaitingForResponse = false;
+            updateChatSubmitButton();
+        }
+
+        function handleInitialSubmit() {
+            const input = document.getElementById('landingInput').value;
+            if (!input && !selectedImageBase64) return;
+            
+            const currentImg = selectedImageBase64;
+            const currentMime = selectedImageMimeType;
+            
+            document.getElementById('landingInput').value = '';
+            clearImage();
+            sendMessage(input, currentImg, currentMime);
+        }
+
+        function handleChatSubmit() {
+            const input = document.getElementById('chatInput');
+            const text = input.value;
+            if (!text && !selectedImageBase64 || isWaitingForResponse) return;
+
+            const currentImg = selectedImageBase64;
+            const currentMime = selectedImageMimeType;
+            
+            input.value = '';
+            input.style.height = 'auto'; // Reset resize
+            clearImage();
+            sendMessage(text, currentImg, currentMime);
+        }
+
+        // Add modal close on click outside
+        window.onclick = function(event) {
+            const pricingModal = document.getElementById('pricingModal');
+            const settingsModal = document.getElementById('settingsModal');
+            const checkoutModal = document.getElementById('checkoutModal');
+            
+            if (event.target === pricingModal) closeModal();
+            if (event.target === settingsModal) closeSettingsModal();
+            if (event.target === checkoutModal) closeCheckout();
+        }
+    </script>
+</body>
+</html>
